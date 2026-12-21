@@ -109,6 +109,8 @@ def run_epoch(model, batches, phase, seed, limit, precision, optimizer=None):
 
 def run(args):
     config = json.loads(args.config.read_text())
+    if args.seed is not None:
+        config["seed"] = args.seed
     if args.smoke:
         config["epochs"] = 1
     device = torch.device(args.device)
@@ -173,6 +175,7 @@ def run(args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=Path("experiments/cifar10.json"))
+    parser.add_argument("--seed", type=int, help="override seed in the config")
     parser.add_argument("--data", type=Path, default=Path("data/cifar10"))
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--device", choices=("cuda", "cpu"), default="cuda")
