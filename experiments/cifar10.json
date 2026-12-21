@@ -1,0 +1,15 @@
+{
+  "seed": 42,
+  "epochs": 20,
+  "batch_size": 256,
+  "widths": [16, 32, 64],
+  "depths": [1, 1, 1],
+  "expansion": 3,
+  "validation_per_class": 500,
+  "learning_rate": 0.003,
+  "weight_decay": 0.05,
+  "precision": "bf16",
+  "mean": [0.4914, 0.4822, 0.4465],
+  "std": [0.2470, 0.2435, 0.2616],
+  "pad": 4
+}
