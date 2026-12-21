@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f7f3">
+  <title>Rewrite the Stars · StarNet 研究展示</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳至主內容</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="wordmark" href="#top"><span class="brand-symbol" aria-hidden="true">✦</span> StarNet <span class="brand-caption">研究展示</span></a>
+      <nav aria-label="主要導覽">
+        <a href="#operation">運算</a><a href="#boundary">決策邊界</a><a href="#architecture">架構</a><a href="#ablation">實驗</a><a class="nav-action" href="#inference">即時推論 <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="shell hero" id="top">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> 電腦視覺期末專題 <span class="eyebrow-divider"></span> CVPR 2024</p>
+        <h1>Rewrite<br>the <em>Stars.</em></h1>
+        <p class="hero-description">逐元素相乘，如何讓神經網路表達更複雜的特徵？從 Star Operation 出發，用可操作的圖表、對照實驗和模型推論看見差異。</p>
+        <div class="hero-actions"><a class="button primary" href="#operation">探索 Star Operation <span aria-hidden="true">↓</span></a><a class="text-link" href="https://arxiv.org/abs/2403.19967">閱讀論文 ↗</a></div>
+      </div>
+      <div class="hero-visual" aria-label="兩個投影在 Star Operation 合併">
+        <div class="hero-visual-heading">STAR OPERATION <span>f₁(x) × f₂(x)</span></div>
+        <div class="signal">
+          <div class="signal-source"><span class="signal-node">f₁(x)</span><span class="signal-node">f₂(x)</span></div>
+          <div class="signal-lines" aria-hidden="true"></div>
+          <div class="signal-product"><span>×</span></div>
+          <div class="signal-out" aria-hidden="true">→</div>
+          <span class="signal-node output-node">z</span>
+        </div>
+        <div class="hero-visual-footer"><span>兩個 learned projections</span><span>逐元素融合</span></div>
+      </div>
+    </section>
+
+    <section id="operation" class="section tinted">
+      <div class="shell">
+        <div class="section-heading"><p class="eyebrow">Star Operation</p><h2>從加法到乘法</h2><p>同樣兩個線性投影。改變融合運算，觀察輸出如何隨輸入變化。</p></div>
+        <div class="operation-layout">
+          <div class="card controls-card">
+            <div class="segmented" id="operator" aria-label="融合運算">
+              <button type="button" data-value="add" aria-pressed="false">加法 <b>+</b></button>
+              <button type="button" data-value="mul" aria-pressed="true">乘法 <b>×</b></button>
+            </div>
+            <label class="range-field" for="x1"><span>輸入 x₁ <output id="x1-out">1.0</output></span><input id="x1" type="range" min="-3" max="3" step=".1" value="1"></label>
+            <label class="range-field" for="x2"><span>輸入 x₂ <output id="x2-out">0.5</output></span><input id="x2" type="range" min="-3" max="3" step=".1" value=".5"></label>
+          </div>
+          <div class="card formula-card">
+            <div class="projection-row">
+              <div><span>f₁(x) = x₁ + 2x₂</span><strong id="projection-a">2.00</strong></div>
+              <span class="join" id="operation-symbol" aria-hidden="true">×</span>
+              <div><span>f₂(x) = 2x₁ − x₂</span><strong id="projection-b">1.50</strong></div>
+              <span class="join" aria-hidden="true">=</span>
+              <div class="projection-result"><span>融合輸出</span><strong id="projection-out">3.00</strong></div>
+            </div>
+            <p class="expansion" id="expansion">2x₁² + <mark>3x₁x₂</mark> − 2x₂²</p>
+            <p id="expansion-note" class="note">交叉項 x₁x₂ 讓單一輸出同時取決於兩個輸入的乘積。這些二次項隱含在運算中，輸出仍只有一個值。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="boundary" class="section shell">
+      <div class="section-heading"><p class="eyebrow">2D · Two Moons</p><h2>同一組點，不同的決策邊界</h2><p>以官方 2D DemoNet 在本機訓練。背景表示模型分類，圓點表示訓練樣本的真實類別。</p></div>
+      <div class="toolbar">
+        <div class="segmented" id="boundary-mode" aria-label="決策邊界模式"><button data-value="compare" type="button" aria-pressed="true">並排比較</button><button data-value="difference" type="button" aria-pressed="false">差異區域</button></div>
+        <label class="checkbox"><input id="boundary-points" type="checkbox" checked> 顯示訓練樣本</label>
+      </div>
+      <div id="moon-grid" class="plot-grid"></div>
+      <p id="moon-probe" class="probe">移動游標或點選圖面，讀取同一座標在兩個模型中的預測。鍵盤可使用方向鍵。</p>
+      <p class="note" id="moon-notes"></p>
+      <details><summary>檢視官方腳本的重跑圖</summary>
+        <p class="note">官方腳本的檔名記錄最高訓練準確率。上方互動圖和 holdout 準確率來自本專案另行執行的同條件 2D 實驗，以最後一個 epoch 評估。</p>
+        <div class="plot-grid official-plots">
+          <figure><img src="results/upstream-2d/demonet_2d_sum-acc91.0-Dnoise0.4-Dsamples100.png" alt="官方腳本加法模型的邊界輸出" loading="lazy"><figcaption>官方腳本重跑 · 加法</figcaption></figure>
+          <figure><img src="results/upstream-2d/demonet_2d_mul-acc96.0-Dnoise0.4-Dsamples100.png" alt="官方腳本乘法模型的邊界輸出" loading="lazy"><figcaption>官方腳本重跑 · 乘法</figcaption></figure>
+        </div>
+      </details>
+    </section>
+
+    <section id="architecture" class="section tinted">
+      <div class="shell">
+        <div class="section-heading"><p class="eyebrow">StarNet · 實測張量</p><h2>追蹤一張圖通過 StarNet</h2><p>選取模型和 stage，查看用官方權重推論 Chelsea 貓時取得的 tensor shapes。</p></div>
+        <div class="toolbar"><div class="segmented" id="architecture-variant" aria-label="架構模型"><button type="button" data-value="s1" aria-pressed="true">StarNet-S1</button><button type="button" data-value="s2" aria-pressed="false">StarNet-S2</button></div></div>
+        <div id="stage-flow" class="stage-flow" aria-label="模型階段"></div>
+        <p id="stage-detail" class="probe" aria-live="polite"></p>
+        <div class="card block-card">
+          <div class="block-heading"><div><h3>第一個 Star Block</h3><p class="note">DWConv 7×7 + BN → 雙 1×1 projection → 融合 → 1×1 projection + BN → DWConv 7×7 → residual add</p></div>
+            <label class="select-field" for="channel">特徵通道 <select id="channel"></select></label>
+          </div>
+          <div class="feature-grid" id="feature-maps"></div>
+          <p id="feature-probe" class="probe"></p>
+          <p class="note">熱圖為 12×12 adaptive average pooling，每張圖使用自己的對稱色階。中心點數值取自池化前同一個位置。</p>
+        </div>
+        <div class="card benchmark-card">
+          <h3>本機推論延遲</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th scope="col">模型／裝置</th><th scope="col">參數</th><th scope="col">模型 p50 / p95</th><th scope="col">端到端 p50 / p95</th><th scope="col">GPU allocated peak</th></tr></thead>
+            <tbody id="benchmark-body"></tbody>
+          </table></div>
+          <p class="note" id="benchmark-note"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="ablation" class="section shell">
+      <div class="section-heading"><p class="eyebrow">CIFAR-10 · 本機對照</p><h2>只替換融合運算</h2><p>使用小型 Star Block 網路，比較相同初始權重與訓練條件下的加法和乘法。</p></div>
+      <div id="test-summary" class="metric-grid"></div>
+      <div class="card chart-card">
+        <div class="toolbar">
+          <div class="segmented" id="metric" aria-label="曲線指標"><button type="button" data-value="val_accuracy" aria-pressed="true">驗證 Accuracy</button><button type="button" data-value="val_loss" aria-pressed="false">驗證 Loss</button></div>
+          <label class="select-field" for="run-seed">種子 <select id="run-seed"><option value="all">跨種子平均</option></select></label>
+        </div>
+        <div class="legend"><span><i class="add-color"></i> 加法</span><span><i class="mul-color"></i> 乘法</span></div>
+        <canvas id="learning-chart" width="1040" height="330" aria-label="CIFAR-10 驗證曲線"></canvas>
+        <label class="range-field epoch-field" for="epoch"><span>選取 Epoch <output id="epoch-label"></output></span><input id="epoch" type="range" min="1" max="20" value="20"></label>
+        <p id="epoch-detail" class="probe"></p>
+        <p id="cifar-config" class="note"></p>
+      </div>
+      <details><summary>逐種子的測試集結果與訓練紀錄</summary><div class="table-wrap"><table>
+        <thead><tr><th scope="col">Seed</th><th scope="col">加法 Top-1</th><th scope="col">乘法 Top-1</th><th scope="col">乘法 − 加法</th><th scope="col">Epoch CSV</th></tr></thead>
+        <tbody id="cifar-table"></tbody></table></div></details>
+      <div class="paper-data">
+        <p class="eyebrow">論文與作者發布 · ImageNet-1k</p>
+        <div class="paper-items">
+          <article><h3>DemoNet · 論文表 2</h3><p><strong>51.1% → 57.6%</strong>　加法 → 乘法。寬度 96，深度 12。</p></article>
+          <article><h3>StarNet-S1 · 論文表 6</h3><p><strong>73.5%</strong>　Top-1，約 2.9M 參數、425M FLOPs。</p></article>
+          <article><h3>StarNet-S1 · 作者發布權重</h3><p><strong>73.6%</strong>　作者 README 報告的重訓成績。本專案執行樣本推論與 CIFAR-10 對照，完整 ImageNet 評估未執行。</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="inference" class="section inference-section">
+      <div class="shell">
+        <div class="section-heading"><p class="eyebrow">Inference · ImageNet-1k</p><h2>用官方權重辨識圖片</h2><p>選擇範例，或上傳你自己的照片查看 Top-5 Softmax 機率。</p></div>
+        <div class="inference-grid">
+          <div class="card inference-input">
+            <div class="toolbar"><label class="select-field" for="inference-variant">模型 <select id="inference-variant"><option value="s1">StarNet-S1</option><option value="s2">StarNet-S2</option></select></label><label class="button upload-button" for="image-file">上傳圖片<input id="image-file" type="file" accept="image/jpeg,image/png,image/webp"></label></div>
+            <img id="preview" src="samples/chelsea.png" alt="Chelsea 貓，待推論範例">
+            <div class="sample-list" id="samples" aria-label="圖片範例">
+              <button type="button" data-value="chelsea" aria-pressed="true"><img src="samples/chelsea.png" alt="">Chelsea 貓</button>
+              <button type="button" data-value="coffee" aria-pressed="false"><img src="samples/coffee.png" alt="">咖啡</button>
+              <button type="button" data-value="astronaut" aria-pressed="false"><img src="samples/astronaut.png" alt="">太空人</button>
+            </div>
+            <p class="note">JPEG、PNG、WebP，限 8 MiB、2000 萬像素。照片僅在本機記憶體中處理。</p>
+          </div>
+          <div class="card prediction-card">
+            <div class="prediction-heading"><h3>Top-5 預測</h3><span id="prediction-source" class="status-badge">載入中</span></div>
+            <p id="inference-status" class="note" role="status"></p>
+            <ol id="predictions" class="predictions"></ol>
+            <p id="prediction-time" class="note"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer><div class="shell footer-inner"><span>Rewrite the Stars · 電腦視覺期末專題</span><div><a href="https://arxiv.org/html/2403.19967v1">論文表格 ↗</a><a href="https://github.com/ma-xu/Rewrite-the-Stars/tree/c999eb50840a44f9f1d92e8f7d2c22cd645a6d5e">官方原始碼 ↗</a></div></div></footer>
+</body>
+</html>
