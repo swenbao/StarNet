@@ -1,3 +1,20 @@
+# StarNet · 電腦視覺期末專題
+
+重跑 CVPR 2024 《Rewrite the Stars》的官方 2D 邊界程式，使用官方 StarNet-S1/S2 權重完成推論與模型度量，並做三個種子的 CIFAR-10 加法／乘法對照。繁體中文展示包含五個可操作的區段與離線實測備份。
+
+```bash
+.venv/bin/python -m uvicorn backend.app:app --host 127.0.0.1 --port 8765
+```
+
+開啟 <http://127.0.0.1:8765/>。上游 commit 為 `c999eb50840a44f9f1d92e8f7d2c22cd645a6d5e`，期末展示分支為 `cv-final-demo`。
+
+- [安裝、啟動、離線模式與重跑指令](docs/start.md)
+- [模型架構、方法、實測與來源](docs/method.md)
+- [4 分鐘報告操作稿](docs/demo.md)
+- [CIFAR-10 訓練曲線](results/cifar10-curves.png)
+
+---
+
 <div align="center">
 
 <a href="https://arxiv.org/abs/2403.19967">
